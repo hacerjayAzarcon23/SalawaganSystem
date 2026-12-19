@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { supabaseHeaders } = require('../lib/supabase-headers');
 
 const databaseFile = process.env.DB_FILE || path.join(__dirname, '..', 'database', 'salawagan.db');
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -32,7 +33,7 @@ function readLocalState() {
 
 async function supabaseGet(url, key, resource) {
   const response = await fetch(`${url}/rest/v1/${resource}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: supabaseHeaders(key),
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error(`Supabase verification read failed (${response.status}).`);

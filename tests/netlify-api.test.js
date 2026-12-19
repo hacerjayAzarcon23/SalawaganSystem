@@ -15,6 +15,7 @@ let mockAuthUsers;
 let writes;
 let passwordHash;
 let forceVersionRace;
+let lastSupabaseHeaders;
 
 const baseState = {
   users: [
@@ -44,6 +45,7 @@ test.beforeEach(async () => {
   mockState = structuredClone(baseState);
   mockVersion = 7;
   forceVersionRace = false;
+  lastSupabaseHeaders = null;
   process.env.SUPABASE_URL = 'https://supabase.example.test';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
   process.env.APP_SESSION_SECRET = 'test-session-secret-with-sufficient-length';
@@ -65,6 +67,7 @@ test.beforeEach(async () => {
   }));
   global.fetch = async (input, options = {}) => {
     const url = new URL(input);
+    lastSupabaseHeaders = options.headers;
     if (url.pathname.endsWith('/rpc/save_app_state')) {
       const body = JSON.parse(options.body);
       writes.push({ path: url.pathname, body });
@@ -389,6 +392,16 @@ test('health checks confirm Supabase access without exposing database details', 
   const response = await handler(event('/health'));
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(response.body), { ok: true, authMode: true });
+  assert.equal(lastSupabaseHeaders.apikey, 'test-service-key');
+  assert.equal(lastSupabaseHeaders.Authorization, 'Bearer test-service-key');
+});
+
+test('new Supabase secret keys are sent only as API keys', async () => {
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_test-key';
+  const response = await handler(event('/health'));
+  assert.equal(response.statusCode, 200);
+  assert.equal(lastSupabaseHeaders.apikey, 'sb_secret_test-key');
+  assert.equal(lastSupabaseHeaders.Authorization, undefined);
 });
 
 test('cross-origin state changes are rejected', async () => {

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline/promises');
 const { DatabaseSync } = require('node:sqlite');
+const { supabaseHeaders } = require('../lib/supabase-headers');
 
 const databaseFile = process.env.DB_FILE || path.join(__dirname, '..', 'database', 'salawagan.db');
 const collections = ['users', 'requests', 'activities', 'notifications', 'staffIncome'];
@@ -195,7 +196,7 @@ function createMergePlan(localState, remoteState) {
 
 async function supabaseGet(url, key, resource) {
   const response = await fetch(`${url}/rest/v1/${resource}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: supabaseHeaders(key),
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error(`Supabase verification read failed (${response.status}).`);
@@ -250,11 +251,9 @@ async function main() {
 
   const response = await fetch(`${url}/rest/v1/rpc/save_app_state`, {
     method: 'POST',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+    headers: supabaseHeaders(key, {
       'Content-Type': 'application/json',
-    },
+    }),
     body: JSON.stringify({
       p_payload: plan.state,
       p_expected_version: version,

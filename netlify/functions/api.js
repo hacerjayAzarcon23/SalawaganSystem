@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
+const { supabaseHeaders } = require('../../lib/supabase-headers');
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_COOKIE = 'salawagan_session';
@@ -67,12 +68,10 @@ async function supabase(table, query = '', options = {}) {
   const { url, key } = config();
   const response = await fetch(`${url}/rest/v1/${table}${query ? `?${query}` : ''}`, {
     method: options.method || 'GET',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+    headers: supabaseHeaders(key, {
       'Content-Type': 'application/json',
       ...(options.prefer ? { Prefer: options.prefer } : {}),
-    },
+    }),
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     signal: AbortSignal.timeout(10000),
   });

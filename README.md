@@ -13,7 +13,7 @@ The local SQLite database is preserved between runs. There is intentionally no d
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `SUPABASE_URL` | Yes | Existing Supabase project URL (HTTPS). |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase service-role key. Never put it in `public/` or browser code. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase key (`sb_secret_...` preferred; legacy `service_role` also supported). Never put it in `public/` or browser code. |
 | `APP_SESSION_SECRET` | Yes | Random session-signing secret, at least 32 bytes. Generate with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`. |
 For local verification/reconciliation on Windows, copy `.env.example` to `.env` (`Copy-Item .env.example .env`) and enter the real values only in that ignored local file. Keep the real `.env` out of source control; `.gitignore` excludes it. Configure production secrets in the hosting provider's environment-variable settings instead.
 
@@ -32,7 +32,7 @@ The currently linked public GitHub repository has tracked SQLite database and WA
 
 1. Confirm the existing Supabase schema is applied and run `npm run verify:supabase`; reconcile any reported differences before making the app public.
 2. In Render, choose **New → Blueprint**, connect this repository, and select `render.yaml`. The Blueprint creates a Node web service that serves `public/` and runs the existing Supabase-backed API; it does not expose the local SQLite server.
-3. Enter `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` when prompted. Render generates `APP_SESSION_SECRET` for the service. Keep the service-role key server-side and never add production values to the repository.
+3. Enter `SUPABASE_URL` and a server-side Supabase key when prompted (paste a new `sb_secret_...` key into `SUPABASE_SERVICE_ROLE_KEY`, or use a legacy `service_role` key). Render generates `APP_SESSION_SECRET` for the service. Keep the key server-side and never add production values to the repository.
 4. Deploy and wait for `/api/health` to pass. Then test sign-in and the role-specific workflows using the Render service URL.
 
 The Render service runs `npm test` as its build command and listens on Render's assigned `PORT`. The free plan may spin down after inactivity; choose a paid plan if always-on availability is required.

@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { promisify } = require('node:util');
 const readline = require('node:readline/promises');
+const { supabaseHeaders } = require('../lib/supabase-headers');
 
 const scrypt = promisify(crypto.scrypt);
 const databaseFile = process.env.DB_FILE || path.join(__dirname, '..', 'database', 'salawagan.db');
@@ -84,12 +85,10 @@ function csvCell(value) {
 async function supabaseRequest(url, key, table, query, method, body, prefer) {
   const response = await fetch(`${url}/rest/v1/${table}${query ? `?${query}` : ''}`, {
     method,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+    headers: supabaseHeaders(key, {
       'Content-Type': 'application/json',
       ...(prefer ? { Prefer: prefer } : {}),
-    },
+    }),
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await response.text();
