@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+database/*.db
+database/*.db-wal
+database/*.db-shm
+supabase-password-resets.csv
+*.log
+npm-debug.log*
+coverage/
+salawagan-netlify-upload*.zip
+dist/
