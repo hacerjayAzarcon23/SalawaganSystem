@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const { server } = require('../scripts/render-server');
+const { server } = require('../scripts/app-server');
 const originalFetch = global.fetch;
 const httpFetch = global.fetch;
 const originalEnvironment = {
@@ -36,7 +36,7 @@ test.after(async () => {
   }
 });
 
-test('Render server serves the frontend and forwards API health checks to Supabase', async () => {
+test('application server serves the frontend and forwards API health checks to Supabase', async () => {
   const page = await httpFetch(baseUrl);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Barangay Salawagan/);

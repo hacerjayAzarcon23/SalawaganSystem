@@ -51,7 +51,7 @@ function readBody(req) {
 
 function sendApiError(res, error) {
   const statusCode = error.statusCode || 500;
-  if (statusCode >= 500) console.error('Render server request failed:', error);
+  if (statusCode >= 500) console.error('Application server request failed:', error);
   res.writeHead(statusCode, {
     ...securityHeaders(),
     'Content-Type': 'application/json; charset=utf-8',

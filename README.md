@@ -28,14 +28,14 @@ For the existing `salawagan-sy` Netlify project, the configured base directory i
 
 The currently linked public GitHub repository has tracked SQLite database and WAL/SHM files. Keep the local database intact, but remove those files from the repository before publishing another commit. Because they were previously public, deleting them in a new commit does not erase their history; make the repository private or clean/recreate its Git history before continuing.
 
-## Deploy to Render
+## Deploy to Railway
 
 1. Confirm the existing Supabase schema is applied and run `npm run verify:supabase`; reconcile any reported differences before making the app public.
-2. In Render, choose **New → Blueprint**, connect this repository, and select `render.yaml`. The Blueprint creates a Node web service that serves `public/` and runs the existing Supabase-backed API; it does not expose the local SQLite server.
-3. Enter `SUPABASE_URL` and a server-side Supabase key when prompted (paste a new `sb_secret_...` key into `SUPABASE_SERVICE_ROLE_KEY`, or use a legacy `service_role` key). Render generates `APP_SESSION_SECRET` for the service. Keep the key server-side and never add production values to the repository.
-4. Deploy and wait for `/api/health` to pass. Then test sign-in and the role-specific workflows using the Render service URL.
+2. Connect this repository to a Railway service. Railway detects the Node project and runs `npm start`; set the build command to `npm test`.
+3. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (use a server-side `sb_secret_...` key), and `APP_SESSION_SECRET` in the service variables. Generate the session secret with the command above. Never put production values in the repository or chat.
+4. Configure `/api/health` as the health check and add or select your Railway domain under **Networking**. Test sign-in and role-specific workflows after deployment.
 
-The Render service runs `npm test` as its build command and listens on Render's assigned `PORT`. The free plan may spin down after inactivity; choose a paid plan if always-on availability is required.
+The Node server binds to Railway's `PORT`, serves `public/`, and routes `/api/*` to the existing protected Supabase API. It does not expose the local SQLite server.
 
 The server-side API stores session cookies as `HttpOnly`, `SameSite=Strict`, and `Secure` on HTTPS; hashes passwords with scrypt; rate-limits repeated login failures per server process; checks same-origin state changes; restricts resident records; validates uploaded file signatures; and keeps database state/auth updates in one version-checked transaction. RLS is enabled and browser roles have no table or write-function privileges.
 

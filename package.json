@@ -4,7 +4,7 @@
   "description": "Barangay Salawagan Document Services with Netlify Functions and local SQLite development",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env scripts/local-server.js",
-    "start": "node scripts/render-server.js",
+    "start": "node scripts/app-server.js",
     "start:local": "node --env-file-if-exists=.env scripts/local-server.js",
     "migrate:supabase": "node --env-file-if-exists=.env scripts/migrate-to-supabase.js",
     "verify:supabase": "node --env-file-if-exists=.env scripts/verify-supabase.js",
